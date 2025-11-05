@@ -1,12 +1,19 @@
 import passport from "passport";
 import { Strategy as GoogleStrategy } from "passport-google-oauth20";
+import dotenv from "dotenv";
+
+dotenv.config();
+
+const isProd = process.env.NODE_ENV === "production";
 
 passport.use(
   new GoogleStrategy(
     {
       clientID: process.env.GOOGLE_CLIENT_ID,
       clientSecret: process.env.GOOGLE_CLIENT_SECRET,
-      callbackURL: "http://localhost:5000/auth/google/callback",
+      callbackURL: isProd
+        ? "https://learnato-forum-api.onrender.com/auth/google/callback"
+        : "http://localhost:5000/auth/google/callback",
     },
     (accessToken, refreshToken, profile, done) => {
       const user = {

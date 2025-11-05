@@ -4,12 +4,16 @@ import dotenv from "dotenv";
 
 dotenv.config();
 
+const isProd = process.env.NODE_ENV === "production";
+
 passport.use(
   new GitHubStrategy(
     {
       clientID: process.env.GITHUB_CLIENT_ID,
       clientSecret: process.env.GITHUB_CLIENT_SECRET,
-      callbackURL: "http://localhost:5000/auth/github/callback",
+      callbackURL: isProd
+        ? "https://learnato-forum-api.onrender.com/auth/github/callback"
+        : "http://localhost:5000/auth/github/callback",
     },
     (accessToken, refreshToken, profile, done) => {
       const user = {
