@@ -1,0 +1,43 @@
+version: '3.8'
+
+services:
+  mongo:
+    image: mongo:6
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-data:/data/db
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: learnato-forum-backend
+    ports:
+      - "5000:5000"
+    env_file:
+      - ./backend/.env
+    environment:
+      - MONGO_URI=mongodb://mongo:27017/learnato_forum
+      - NODE_ENV=production
+    depends_on:
+      - mongo
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: learnato-forum-frontend
+    ports:
+      - "5173:4173" 
+    environment:
+      - VITE_API_BASE=http://localhost:5000
+    command: ["npm", "run", "preview", "--", "--host"] 
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+volumes:
+  mongo-data:
