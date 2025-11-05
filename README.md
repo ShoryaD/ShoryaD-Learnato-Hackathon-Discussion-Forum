@@ -55,3 +55,39 @@
 - Clean modular structure for Learnato ecosystem integration  
 
 ---
+
+## ⚙️ Setup Instructions
+
+### 1️⃣ Clone Repository
+```bash
+git clone https://github.com/your-username/Learnato-Discussion-Forum.git
+cd Learnato-Discussion-Forum
+
+### Backend Setup
+cd backend
+npm install
+
+### backend/.env
+
+NODE_ENV=development
+PORT=5000
+MONGO_URI=mongodb+srv://<username>:<password>@cluster0.mongodb.net/learnato_forum
+GOOGLE_CLIENT_ID=your_google_client_id_here
+GOOGLE_CLIENT_SECRET=your_google_client_secret_here
+GITHUB_CLIENT_ID=your_github_client_id_here
+GITHUB_CLIENT_SECRET=your_github_client_secret_here
+SESSION_SECRET=some_random_secure_secret
+FRONTEND_URL=http://localhost:5173
+
+### Frontend Setup
+
+cd ../frontend
+npm install
+
+### frontend/.env
+
+VITE_API_BASE=http://localhost:5000
+
+### Run via Docker
+
+docker compose up --build
