@@ -23,12 +23,15 @@ dotenv.config({ path: path.join(__dirname, "../.env") });
 const app = express();
 const server = http.createServer(app);
 
+const isProd = process.env.NODE_ENV === "production";
+
+const FRONTEND_URL = isProd
+  ? "https://learnato-discussion-forum-rouge.vercel.app"
+  : "http://localhost:5173";
+
 const io = new IOServer(server, {
   cors: {
-    origin: [
-      "http://localhost:5173",
-      "https://learnato-discussion-forum-rouge.vercel.app"
-    ],
+    origin: [FRONTEND_URL],
     methods: ["GET", "POST", "PUT", "PATCH"],
     credentials: true,
   },
@@ -37,10 +40,7 @@ app.set("io", io);
 
 app.use(
   cors({
-    origin: [
-      "http://localhost:5173",
-      "https://learnato-discussion-forum-rouge.vercel.app"
-    ],
+    origin: [FRONTEND_URL],
     credentials: true,
   })
 );
@@ -56,10 +56,6 @@ app.use(
 );
 app.use(passport.initialize());
 app.use(passport.session());
-
-const FRONTEND_URL =
-  process.env.FRONTEND_URL ||
-  "http://localhost:5173";
 
 app.get("/", (req, res) =>
   res.json({ ok: true, service: "learnato-forum-backend" })
@@ -88,7 +84,7 @@ app.get(
   "/auth/github/callback",
   passport.authenticate("github", { failureRedirect: "/" }),
   (req, res) => {
-    console.log("✅ GitHub login successful:", req.user);
+    console.log("GitHub login successful:", req.user);
     res.redirect(FRONTEND_URL);
   }
 );
@@ -118,9 +114,9 @@ const MONGO = process.env.MONGO_URI || "mongodb://mongo:27017/learnato_forum";
 mongoose
   .connect(MONGO)
   .then(() => {
-    console.log("✅ Connected to MongoDB");
+    console.log("Connected to MongoDB");
     server.listen(PORT, () =>
-      console.log(`Server running on port ${PORT}`)
+      console.log(`Server running on port ${PORT} (${isProd ? "production" : "dev"})`)
     );
   })
   .catch((err) => {
