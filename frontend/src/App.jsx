@@ -6,7 +6,12 @@ import PostDetail from "./components/PostDetail";
 import NewPostForm from "./components/NewPostForm";
 import LoginModal from "./components/LoginModal";
 
-const API_BASE = import.meta.env.VITE_API_BASE || "http://localhost:5000";
+const API_BASE =
+  import.meta.env.VITE_API_BASE ||
+  (window.location.hostname === "localhost"
+    ? "http://localhost:5000"
+    : "https://learnato-forum-api.onrender.com");
+
 axios.defaults.baseURL = API_BASE;
 axios.defaults.withCredentials = true;
 
